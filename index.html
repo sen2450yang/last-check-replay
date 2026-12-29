@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Test when a quote follow-up should stop. Replay 24 synthetic dispatch cases and check the recorded n8n results. No live messages.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; connect-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Last Check · Quote follow-up replay</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23163de2'/%3E%3Cpath d='M10 8v21h10m-3-11 5 5 10-13' stroke='white' fill='none' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="check.js"></script>
+<script defer src="cases.js"></script>
+<script defer src="viewer.js"></script>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a href="./" class="brand" aria-label="Last Check, start over"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="7"/><path d="M9 7v20h11m-5-11 5 5L29 9" stroke="white" fill="none" stroke-width="3"/></svg>Last Check</a>
+    <span class="sub">Field service / Quote follow-up</span>
+    <button id="how" type="button">Test details <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 9v6m0-10v2"/><circle cx="10" cy="10" r="8"/></svg></button>
+  </div>
+</header>
+<main>
+  <section class="intro" aria-labelledby="heading">
+    <div><div class="eyebrow"><span class="light"></span> Offline simulation</div>
+    <h1 id="heading">Should this reminder go out?</h1></div>
+    <div class="picker"><label for="choose">Test case <span id="caseNo"></span></label><div><select id="choose" aria-label="Choose a test case"></select></div></div>
+  </section>
+  <section class="sheet" aria-label="Replay one estimate">
+    <div class="left">
+      <div class="job"><span class="mark">Q-184</span><div><h2>Cedar fence repair</h2><p>West branch <span>·</span> Revision 2 <span>·</span> First reminder</p></div></div>
+      <ol id="log" aria-label="Events in the order received"></ol>
+    </div>
+    <div class="right" aria-live="polite" aria-atomic="true">
+      <div class="statusbar"><span>Dispatch decision</span><span id="atTime"></span></div>
+      <div class="decision" id="decision" data-action="hold">
+        <svg class="stamp" viewBox="0 0 58 58" aria-hidden="true"><circle cx="29" cy="29" r="26"/><path id="symbol" d="M23 18v22m12-22v22"/></svg>
+        <div><h2 id="verdict"></h2><p id="reason"></p></div>
+      </div>
+      <div class="counts">
+        <div><span>Timer only</span><strong id="naive">0</strong></div>
+        <div><span>After checks</span><strong id="safe">0</strong></div>
+      </div>
+      <p class="fine">Eligible attempts so far. No texts or emails are sent.</p>
+    </div>
+    <div class="player">
+      <button class="play" id="play" type="button"><svg viewBox="0 0 18 18" aria-hidden="true"><path id="playmark" d="M4 2l11 7L4 16Z"/></svg><span>Replay</span></button>
+      <div class="track"><input type="range" id="step" aria-label="Replay step" min="0" max="3" value="3" step="1"><span id="phase"></span></div>
+      <div class="steps">
+        <button id="prev" type="button" aria-label="Previous event"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M6 5v12m10-12-6 6 6 6"/></svg></button>
+        <button id="next" type="button" aria-label="Next event"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M16 5v12M6 5l6 6-6 6"/></svg></button>
+      </div>
+    </div>
+  </section>
+  <div id="cases" aria-label="Try another event"></div>
+  <div class="audit"><div class="auditTitle"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12 5 5 11-11"/></svg><span>Manual n8n run</span></div>
+    <span>24 cases matched <i>·</i> 30 timer attempts <i>·</i> 7 eligible</span>
+    <a href="run.json" target="_blank" rel="noopener">View results <span aria-hidden="true">↗</span></a>
+  </div>
+  <footer><span>LedgerLensLab</span><button type="button" id="watch">Watch 40s</button><a href="https://github.com/sen2450yang/last-check-replay" rel="noopener" target="_blank">Source on GitHub</a></footer>
+</main>
+<dialog id="screen" aria-label="Recorded walkthrough">
+  <form method="dialog"><button aria-label="Close walkthrough">Close</button></form>
+  <h2>Quote replay</h2>
+  <video controls muted playsinline preload="none" src="proof.mp4" aria-label="A 40-second captioned walkthrough of sample follow-ups"></video>
+  <p>Key frames from the interactive test. <a href="proof.mp4">Open video</a></p>
+</dialog>
+<dialog id="details" aria-labelledby="detailTitle">
+  <form method="dialog"><button aria-label="Close details">Close</button></form>
+  <h2 id="detailTitle">What gets checked?</h2>
+  <p>Imagine a contractor who wants one reminder the day after a quote. A delayed timer only knows when to wake up. It must still check what happened since the quote went out.</p>
+  <h3>At the last step</h3>
+  <p>The example looks for a reply, a booking, a changed quote, or a withdrawal of permission. Missing information or a snapshot older than 15 seconds puts the reminder on hold. This is a test policy for one follow-up.</p>
+  <h3>Try a counterexample</h3>
+  <p>Pick “Different job”. A booking on a separate quote should leave this one eligible. Then try “After handoff”. A late reply stops future attempts. It cannot recall a message that already left.</p>
+  <h3>How to reproduce it</h3>
+  <p>This page replays synthetic records locally. The original manual n8n run used the same checks in an isolated environment. A separate SQLite test exercises simultaneous claims. Neither test uses a live CRM, phone line or message provider.</p>
+  <div class="actions"><a href="manual-test.json" download>Download manual test</a><a href="run.json" download>Download results</a></div>
+</dialog>
+</body></html>
